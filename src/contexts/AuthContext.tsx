@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase';
+import { resolveLoginEmail } from '../lib/domain';
 import { ensureUserProfile, updateUserProfileFields, upsertUserSession } from '../services/firestoreService';
 import type { RecentAccountRecord, UserProfile } from '../types/banglabook';
 import { upsertRecentAccount } from '../utils/banglabookLogic';
@@ -253,7 +254,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [firebaseUser?.email]);
 
   async function signInWithEmail(email: string, password: string) {
-    await signInWithEmailAndPassword(auth, email.trim(), password);
+    const firebaseEmail = resolveLoginEmail(email);
+    await signInWithEmailAndPassword(auth, firebaseEmail, password);
   }
 
   async function registerWithEmail(name: string, email: string, password: string) {
